@@ -1,0 +1,43 @@
+{
+  "name": "Ariviyal Nagar Weather Station",
+  "short_name": "ANWS Weather",
+  "description": "ATMOS 41 Gen 2 telemetry, TEROS 12 soil moisture profile, and station-calibrated forecasts.",
+  "start_url": "./?tab=dash",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0ea5e9",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Today",
+      "short_name": "Today",
+      "url": "./?tab=dash"
+    },
+    {
+      "name": "Charts",
+      "short_name": "Charts",
+      "url": "./?tab=charts"
+    },
+    {
+      "name": "Analytics",
+      "short_name": "Analytics",
+      "url": "./?tab=analytics"
+    },
+    {
+      "name": "Raw Data",
+      "short_name": "Raw Data",
+      "url": "./?tab=raw"
+    }
+  ]
+}
