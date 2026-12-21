@@ -1,0 +1,33 @@
+name: Weather Alerts Checker
+
+on:
+  schedule:
+    # Runs every 30 minutes (UTC time)
+    - cron: '*/30 * * * *'
+  workflow_dispatch: # Allows manual runs from the Actions tab
+
+jobs:
+  run-alerts:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up R
+        uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - name: Install R packages
+        run: |
+          Rscript -e 'install.packages(c("httr", "jsonlite", "dplyr"))'
+
+      - name: Run weather_alerts_checker
+        env:
+          # Map your GitHub Secrets to environment variables used in R
+          ZENTRA_API_KEY: ${{ secrets.ZENTRA_API_KEY }}
+          # Add any other secrets here:
+          # SMTP_PASS: ${{ secrets.SMTP_PASS }}
+        run: |
+          Rscript weather_alerts_checker.R
