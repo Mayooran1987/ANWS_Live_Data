@@ -36,10 +36,10 @@ send_push <- function(title, message) {
 }
 
 # Example check structure (adapt to your ZENTRA API response format):
-# if (!is.na(latest_temp) && latest_temp >= TEMP_HIGH_C) {
-#   send_push("ANWS Heat Alert", sprintf("Air Temperature reached %.1f °C", latest_temp))
-# }
-# if (!is.na(latest_vwc) && latest_vwc <= SOIL_LOW_VWC) {
-#   send_push("ANWS Dry Soil Alert", sprintf("Soil moisture dropped to %.3f m³/m³", latest_vwc))
-# }
+ if (!is.na(latest_temp) && latest_temp >= TEMP_HIGH_C) {
+   send_push("ANWS Heat Alert", sprintf("Air Temperature reached %.1f °C", latest_temp))
+ }
+ if (!is.na(latest_vwc) && latest_vwc <= SOIL_LOW_VWC) {
+   send_push("ANWS Dry Soil Alert", sprintf("Soil moisture dropped to %.3f m³/m³", latest_vwc))
+ }
 message("weather_alerts_checker.R template loaded. Configure env vars and schedule via cron/GitHub Actions.")
