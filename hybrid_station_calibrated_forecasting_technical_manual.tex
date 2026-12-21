@@ -1,0 +1,165 @@
+\documentclass[11pt, a4paper]{article}
+
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{fontspec}
+\usepackage[english, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[table]{xcolor}
+\usepackage{hyperref}
+
+\definecolor{primary}{HTML}{0F172A}
+\definecolor{accent}{HTML}{0284C7}
+\definecolor{muted}{HTML}{475569}
+\definecolor{rowtint}{HTML}{F1F5F9}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accent,
+  urlcolor=accent,
+  pdftitle={Hybrid Station-Calibrated Forecasting Technical Reference Manual},
+  pdfauthor={Dr T. Mayooran}
+}
+
+\setlength{\parskip}{0.55em}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+% ---- Title Block ----
+{\color{accent}\small\textbf{ARIVIYAL NAGAR WEATHER STATION (ANWS) $\cdot$ TECHNICAL REFERENCE MANUAL}}
+\vspace{0.2em}
+
+{\color{primary}\LARGE\textbf{Hybrid Station-Calibrated Short-Term Forecasting}}
+\vspace{0.3em}
+
+{\color{muted}\large Local Numerical Weather Prediction Post-Processing and Real-Time Persistence Blending Using ATMOS 41 Gen 2 Telemetry}
+\vspace{0.6em}
+
+\begin{tabular}{@{}ll@{}}
+\textbf{Station Identifier:} & ZENTRA Cloud Device \texttt{z6-22839} (METER Group ATMOS 41 Gen 2) \\
+\textbf{Station Location:}   & Ariviyal Nagar, Northern Province, Sri Lanka ($9.3173^\circ\text{ N}, 80.3977^\circ\text{ E}$) \\
+\textbf{Reference Timezone:} & Asia/Colombo (UTC+5:30) \\
+\textbf{Developer \& Maintainer:} & Dr T. Mayooran (\href{mailto:mayooran@eng.jfn.ac.lk}{mayooran@eng.jfn.ac.lk}) \\
+\end{tabular}
+
+\vspace{0.6em}
+{\color{accent}\hrule height 1.2pt}
+\vspace{0.8em}
+
+\section{Executive Overview}
+
+Global Numerical Weather Prediction (NWP) models—such as the European Centre for Medium-Range Weather Forecasts Integrated Forecasting System (ECMWF IFS), the German Weather Service ICON model, and the NOAA Global Forecast System (GFS)—operate on spatial grid resolutions of approximately $9\text{ km}$ to $13\text{ km}$. While these models accurately capture synoptic-scale tropical circulation across Northern Sri Lanka, individual grid cells average over heterogeneous coastal, agricultural, and built surfaces. Consequently, raw global model outputs exhibit systematic diurnal temperature biases and phase lags relative to microclimate conditions measured directly at the Ariviyal Nagar Weather Station (ANWS).
+
+To resolve local microclimate dynamics without requiring dedicated high-performance computing infrastructure to run a mesoscale Weather Research and Forecasting (WRF) cluster, ANWS implements a \textbf{Hybrid Station-Calibrated Forecasting} pipeline. This statistical post-processing framework fuses multi-model global NWP trajectories delivered via the Open-Meteo API with real-time ground observations from the station's METER Group ATMOS 41 Gen 2 all-in-one weather sensor.
+
+\section{System Architecture and Data Streams}
+
+The forecasting engine operates asynchronously within the ANWS Progressive Web Application (PWA) and ingests two primary data streams synchronized to the \texttt{Asia/Colombo} (UTC+5:30) time standard:
+
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Ground-Truth Microclimate Telemetry (ZENTRA Cloud API):} Continuous observations of air temperature ($^\circ\text{C}$), relative humidity ($\%$), solar radiation ($\text{W/m}^2$), vapor pressure ($\text{kPa}$), and subsurface soil water content ($\%$) are retrieved for device \texttt{z6-22839} across a rolling $72$-hour calibration window. Raw sub-hourly records are quality-filtered (\texttt{error\_code == 0}) and aggregated into hourly mean observations $O_t$.
+  \item \textbf{Global NWP Hindcast and Forecast Stream (Open-Meteo API):} A single unified query at coordinates $(9.3173^\circ\text{ N}, 80.3977^\circ\text{ E})$ retrieves both the preceding $72$ hours of archived model analyses (\texttt{past\_days=3}) and the upcoming $120$-hour ($5$-day) hourly and daily forecast trajectories (\texttt{forecast\_days=5}), yielding uncalibrated NWP temperature predictions $M_t$.
+\end{enumerate}
+
+To respect upstream API rate limits and ensure rapid mobile responsiveness, ZENTRA Cloud queries are cached in server memory for $90\text{ seconds}$, while calibrated forecast trajectories are refreshed every $20\text{ minutes}$ or immediately upon arrival of new station telemetry.
+
+\section{Mathematical Formulation}
+
+Let $t$ denote an hourly timestamp in \texttt{Asia/Colombo} time, and let $h(t) \in \{0, 1, \dots, 23\}$ denote the corresponding hour of the day. Over the overlapping $72$-hour historical window $\mathcal{W}$ where both quality-controlled station observations $O_t$ and archived NWP predictions $M_t$ exist, the instantaneous model residual (bias) is defined as:
+
+\begin{equation}
+  e_t = O_t - M_t, \quad \forall t \in \mathcal{W}
+\end{equation}
+
+A positive residual ($e_t > 0$) indicates that the raw global NWP model under-predicts the local air temperature at Ariviyal Nagar, whereas a negative residual ($e_t < 0$) indicates warm bias in the global grid cell.
+
+\subsection{Diurnal (Hour-of-Day) Bias Estimation}
+
+Because radiative heating, boundary-layer growth, and coastal sea-breeze onset follow a strong $24$-hour cycle in Northern Sri Lanka, systematic NWP errors vary by hour of day. Partitioning the matched sample set $\mathcal{W}$ into hourly subsets $\mathcal{W}_h = \{t \in \mathcal{W} : h(t) = h\}$, the mean diurnal bias $\bar{b}_h$ for hour $h$ and the overall window bias $\bar{B}$ are computed as:
+
+\begin{equation}
+  \bar{b}_h = \frac{1}{|\mathcal{W}_h|} \sum_{t \in \mathcal{W}_h} e_t, \qquad
+  \bar{B} = \frac{1}{|\mathcal{W}|} \sum_{t \in \mathcal{W}} e_t
+\end{equation}
+
+If a specific hour bin $h$ has no valid observations within $\mathcal{W}$, $\bar{b}_h$ defaults to the overall window bias $\bar{B}$.
+
+\subsection{Exponentially Decaying Persistence Blending}
+
+In short-term nowcasting ($1$ to $6$ hours ahead), transient synoptic anomalies—such as passing convective cloud decks or localized rainfall cooling—cause the station's most recent error $e_{t_0}$ at observation time $t_0$ to persist briefly before decaying toward the climatological diurnal bias. For any forecast lead time $\Delta t = \max(0, t - t_0)$ measured in hours, the persistence term $P_t$ is modeled via exponential decay with a characteristic e-folding timescale of $\tau = 3\text{ hours}$:
+
+\begin{equation}
+  P_t = e_{t_0} \exp\!\left(-\frac{\Delta t}{\tau}\right)
+\end{equation}
+
+\subsection{Hybrid Calibrated Forecast Equation}
+
+The final station-calibrated hourly temperature forecast $\hat{T}_t$ combines the raw NWP trajectory $M_t$ with a convex weighting of the diurnal bias correction ($w_d = 0.70$) and the decaying real-time persistence anomaly ($w_p = 0.30$):
+
+\begin{equation}
+  \hat{T}_t = M_t + 0.70\,\bar{b}_{h(t)} + 0.30\,e_{t_0}\exp\!\left(-\frac{\Delta t}{3}\right)
+\end{equation}
+
+For multi-day daily minimum and maximum temperature outlooks ($T_{\min, d}$ and $T_{\max, d}$ across days $d = 1, \dots, 5$), where persistence decay vanishes ($\Delta t \gg \tau$), the calibration applies the diurnal shift $0.70\,\bar{B}$ consistently across both daily extrema.
+
+\subsection{Apparent Temperature (Feels-Like Heat Index)}
+
+For consumer-facing thermal comfort reporting on the primary screen, when observed air temperature $T \ge 26^\circ\text{C}$ and relative humidity $R \in [0, 100]\%$, the apparent temperature $T_{\text{app}}$ is evaluated using the Rothfusz regression equation:
+
+\begin{align}
+  T_{\text{app}} &= -8.784695 + 1.611394\,T + 2.338549\,R - 0.146116\,T R - 0.012308\,T^2 \nonumber \\
+                 &\quad - 0.016425\,R^2 + 0.002212\,T^2 R + 0.000725\,T R^2 - 0.00000358\,T^2 R^2
+\end{align}
+
+\section{Operational Pipeline and Activation Logic}
+
+The calibration algorithm executes automatically during every forecast update cycle according to the operational parameters summarized in Table~\ref{tab:params}.
+
+\begin{table}[h!]
+  \centering
+  \caption{Operational Parameters of the Hybrid Calibration Pipeline}
+  \label{tab:params}
+  \vspace{0.3em}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    \textbf{Parameter} & \textbf{Configured Value} & \textbf{Operational Role} \\
+    \midrule
+    \rowcolor{rowtint}
+    Calibration Window ($|\mathcal{W}|$) & $72\text{ hours}$ (rolling) & Captures three full diurnal cycles for $\bar{b}_h$ \\
+    Minimum Matched Hours & $4\text{ hours}$ & Threshold required to activate calibration \\
+    \rowcolor{rowtint}
+    Diurnal Bias Weight ($w_d$) & $0.70$ & Corrects systematic grid-cell microclimate offset \\
+    Persistence Weight ($w_p$) & $0.30$ & Anchors $t+1\text{h}$ to $t+6\text{h}$ nowcast to ATMOS 41 \\
+    \rowcolor{rowtint}
+    Decay Timescale ($\tau$) & $3.0\text{ hours}$ & Controls transition from persistence to NWP trend \\
+    ZENTRA Cache TTL & $90\text{ seconds}$ & Prevents HTTP 429 rate-limit throttling \\
+    \rowcolor{rowtint}
+    Forecast Refresh Cycle & $20\text{ minutes}$ & Balances NWP updates with mobile latency \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Verification Metrics and Diagnostics}
+
+To ensure transparency for both public users and academic researchers, the ANWS interface continuously tracks and displays model skill metrics computed over the active matched window $\mathcal{W}$:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Root Mean Square Error (RMSE):} Measures the overall magnitude of uncalibrated NWP error relative to the ATMOS 41 Gen 2 reference sensor:
+  \begin{equation}
+    \text{RMSE} = \sqrt{\frac{1}{|\mathcal{W}|} \sum_{t \in \mathcal{W}} (O_t - M_t)^2}
+  \end{equation}
+  \item \textbf{Mean Bias Error ($\bar{B}$):} Quantifies systematic warm or cool offset in $^\circ\text{C}$ across the calibration window.
+  \item \textbf{Visual Verification Overlay:} The \textit{Charts} tab renders a three-series comparison plot overlaying raw global NWP predictions ($M_t$), ATMOS 41 Gen 2 observed temperatures ($O_t$), and the station-calibrated trajectory ($\hat{T}_t$).
+  \item \textbf{Graceful Fallback:} If fewer than $4$ matched hours are available (for example, immediately following station maintenance), the system automatically reverts to uncalibrated Open-Meteo NWP predictions without interrupting service availability.
+\end{itemize}
+
+\vspace{1em}
+{\color{muted}\hrule height 0.6pt}
+\vspace{0.4em}
+{\small\color{muted}\textbf{Document Control:} Ariviyal Nagar Weather Station (ANWS) $\cdot$ Developer and Maintainer: Dr T. Mayooran (\href{mailto:mayooran@eng.jfn.ac.lk}{mayooran@eng.jfn.ac.lk})}
+
+\end{document}

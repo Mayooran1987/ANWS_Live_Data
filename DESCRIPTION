@@ -1,0 +1,13 @@
+Package: zentraapp
+Title: ZENTRA Live Weather Dashboard
+Version: 1.0.0
+Description: Shiny dashboard for live ZENTRA Cloud weather station data.
+Imports:
+    shiny,
+    shinydashboard,
+    zentraR,
+    dplyr,
+    lubridate,
+    plotly,
+    DT,
+    tibble
