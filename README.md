@@ -1,0 +1,1 @@
+[![Weather Alerts Checker](https://github.com/Mayooran1987/ANWS_Live_Data/actions/workflows/weather_alerts.yml/badge.svg)](https://github.com/Mayooran1987/ANWS_Live_Data/actions/workflows/weather_alerts.yml)
