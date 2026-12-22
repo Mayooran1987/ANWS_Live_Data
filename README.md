@@ -1,10 +1,12 @@
-[![Weather Alerts Checker](https://github.com/Mayooran1987/ANWS_Live_Data/actions/workflows/weather_alerts.yml/badge.svg)](https://github.com/Mayooran1987/ANWS_Live_Data/actions/workflows/weather_alerts.yml) [![Docker Image CI](https://github.com/Mayooran1987/ANWS_Live_Data/actions/workflows/docker-image.yml/badge.svg)](https://github.com/Mayooran1987/ANWS_Live_Data/actions/workflows/docker-image.yml)
-# ANWS Weather — Ariviyal Nagar Weather Station Dashboard
-
+[![Weather Alerts Checker](https://github.com/Mayooran1987/ANWS_Live_Data/actions/workflows/weather_alerts.yml/badge.svg)](https://github.com/Mayooran1987/ANWS_Live_Data/actions/workflows/weather_alerts.yml)
+[![Docker Image CI](https://github.com/Mayooran1987/ANWS_Live_Data/actions/workflows/docker-image.yml/badge.svg)](https://github.com/Mayooran1987/ANWS_Live_Data/actions/workflows/docker-image.yml)
 [![Live App](https://img.shields.io/badge/Live%20App-shinyapps.io-0ea5e9?style=for-the-badge&logo=r&logoColor=white)](https://drtmayooran.shinyapps.io/ANWS_Live_Data)
 [![R Shiny](https://img.shields.io/badge/Built%20with-R%20Shiny-276DC3?style=for-the-badge&logo=r&logoColor=white)](https://shiny.posit.co/)
 [![Data Source](https://img.shields.io/badge/Telemetry-ZENTRA%20Cloud-22c55e?style=for-the-badge)](https://zentracloud.com/)
 [![Forecast](https://img.shields.io/badge/Forecast-Open--Meteo-f59e0b?style=for-the-badge)](https://open-meteo.com/)
+# ANWS Weather — Ariviyal Nagar Weather Station Dashboard
+
+
 
 A live, mobile-friendly **R Shiny** weather dashboard and Progressive Web App (PWA) for the **Ariviyal Nagar Weather Station (`z6-22839`)** in Northern Province, Sri Lanka (`9.3183°N, 80.3999°E`). All timestamps are displayed in **Colombo Time (`Asia/Colombo`, UTC+5:30)**.
 
