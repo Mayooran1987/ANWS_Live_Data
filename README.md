@@ -1,5 +1,5 @@
 [![Weather Alerts Checker](https://github.com/Mayooran1987/ANWS_Live_Data/actions/workflows/weather_alerts.yml/badge.svg)](https://github.com/Mayooran1987/ANWS_Live_Data/actions/workflows/weather_alerts.yml)
-[![Docker Image CI](https://github.com/Mayooran1987/ANWS_Live_Data/actions/workflows/docker-image.yml/badge.svg)](https://github.com/Mayooran1987/ANWS_Live_Data/actions/workflows/docker-image.yml)
+[![Docker Image CI](https://github.com/Mayooran1987/ANWS_Live_Data/actions/workflows/docker-image.yml/badge.svg)](https://github.com/Mayooran1987/ANWS_Live_Data/actions/workflows/docker-image.yml)[![Weather Alerts Checker](https://github.com/Mayooran1987/ANWS_Live_Data/actions/workflows/weather_alerts.yml/badge.svg)](https://github.com/Mayooran1987/ANWS_Live_Data/actions/workflows/weather_alerts.yml)
 [![Live App](https://img.shields.io/badge/Live%20App-shinyapps.io-0ea5e9?style=for-the-badge&logo=r&logoColor=white)](https://drtmayooran.shinyapps.io/ANWS_Live_Data)
 [![R Shiny](https://img.shields.io/badge/Built%20with-R%20Shiny-276DC3?style=for-the-badge&logo=r&logoColor=white)](https://shiny.posit.co/)
 [![Data Source](https://img.shields.io/badge/Telemetry-ZENTRA%20Cloud-22c55e?style=for-the-badge)](https://zentracloud.com/)
