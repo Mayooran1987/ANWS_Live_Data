@@ -28,11 +28,18 @@ THRESHOLDS <- list(
 )
 
 # ── OneSignal Push Helper ───────────────────────────────────────────────────
-send_push <- function(title, message, url = NULL) {
-  if (!nzchar(ONESIGNAL_APP_ID) || !nzchar(ONESIGNAL_KEY)) {
-    message("[DRY RUN] ", title, " — ", message)
-    return(TRUE)
-  }
+# send_push <- function(title, message, url = NULL) {
+#   if (!nzchar(ONESIGNAL_APP_ID) || !nzchar(ONESIGNAL_KEY)) {
+#     message("[DRY RUN] ", title, " — ", message)
+#     return(TRUE)
+#   }
+  
+  send_push <- function(title, message, url = NULL) {
+    message("DEBUG -> APP_ID set: ", nzchar(ONESIGNAL_APP_ID), " | KEY set: ", nzchar(ONESIGNAL_KEY))
+    if (!nzchar(ONESIGNAL_APP_ID) || !nzchar(ONESIGNAL_KEY)) {
+      message("[DRY RUN] ", title, " — ", message)
+      return(TRUE)
+    }
   
   payload <- list(
     app_id = ONESIGNAL_APP_ID,

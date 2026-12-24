@@ -1,12 +1,19 @@
-// ANWS Weather Service Worker — v42
-const APP_VERSION = 'v42';
+// ANWS Weather Service Worker — v45 (Offline Fallback)
+const APP_VERSION = 'v45';
 const CACHE_NAME = 'anws-weather-' + APP_VERSION;
+const OFFLINE_URL = './offline.html';
+
+const PRECACHE_ASSETS = [
+  OFFLINE_URL,
+  './manifest.json',
+  './animated-theme.css?v=50',
+  './custom.css'
+];
 
 self.addEventListener('install', (event) => {
-  // Do not force skipWaiting immediately so user sees Update Available banner
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(['./manifest.json']);
+      return cache.addAll(PRECACHE_ASSETS);
     }).catch(() => {})
   );
 });
@@ -25,6 +32,19 @@ self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
   }
+});
+
+// Serve cached offline.html when a navigation request fails offline
+self.addEventListener('fetch', (event) => {
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request).catch(() => caches.match(OFFLINE_URL))
+    );
+    return;
+  }
+  event.respondWith(
+    caches.match(event.request).then((cached) => cached || fetch(event.request))
+  );
 });
 
 // Handle incoming Web Push notifications (OneSignal / FCM / custom backend)

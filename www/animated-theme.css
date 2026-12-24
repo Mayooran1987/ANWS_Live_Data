@@ -1,0 +1,290 @@
+/* ============================================================================
+   ANWS Living-Sky Professional Animated Theme (v49)
+   Fixes z-index stacking & opaque .content-wrapper occlusion so the aurora
+   sky, twinkling stars/rain, and frosted-glass cards are unmistakably visible.
+   ============================================================================ */
+
+/* Make AdminLTE / shinydashboard outer wrappers transparent so the sky shows through */
+html,
+body,
+.wrapper,
+.content-wrapper,
+.right-side {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+.wrapper,
+.content-wrapper,
+.right-side,
+.main-footer {
+  position: relative;
+  z-index: 1;
+}
+
+.main-header {
+  z-index: 1030;
+}
+
+.main-sidebar {
+  z-index: 810;
+}
+
+/* --- 1. Ambient Living-Sky Aurora Backdrop --- */
+#anws-sky-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: radial-gradient(circle at 18% 18%, rgba(14, 165, 233, 0.28), transparent 52%),
+              radial-gradient(circle at 82% 12%, rgba(99, 102, 241, 0.24), transparent 48%),
+              radial-gradient(circle at 50% 92%, rgba(16, 185, 129, 0.16), transparent 55%),
+              #070d19;
+  transition: background 1.2s ease;
+}
+
+body.anws-sky-dawn #anws-sky-backdrop {
+  background: radial-gradient(circle at 22% 15%, rgba(245, 158, 11, 0.30), transparent 52%),
+              radial-gradient(circle at 80% 22%, rgba(236, 72, 153, 0.22), transparent 48%),
+              radial-gradient(circle at 50% 95%, rgba(56, 189, 248, 0.18), transparent 58%),
+              #0d1424;
+}
+
+body.anws-sky-day #anws-sky-backdrop {
+  background: radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.32), transparent 52%),
+              radial-gradient(circle at 82% 18%, rgba(14, 165, 233, 0.24), transparent 48%),
+              radial-gradient(circle at 50% 90%, rgba(34, 197, 94, 0.14), transparent 55%),
+              #0a1528;
+}
+
+body.anws-sky-overcast #anws-sky-backdrop,
+body.anws-sky-rain #anws-sky-backdrop {
+  background: radial-gradient(circle at 30% 10%, rgba(100, 116, 139, 0.32), transparent 52%),
+              radial-gradient(circle at 75% 20%, rgba(56, 189, 248, 0.20), transparent 48%),
+              #070c16;
+}
+
+.anws-aurora-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(68px);
+  opacity: 0.62;
+  will-change: transform;
+  animation: anwsAuroraDrift 18s ease-in-out infinite alternate;
+}
+
+.anws-aurora-blob.b1 {
+  width: 55vw;
+  height: 55vw;
+  top: -16vw;
+  left: -10vw;
+  background: rgba(56, 189, 248, 0.42);
+}
+
+.anws-aurora-blob.b2 {
+  width: 48vw;
+  height: 48vw;
+  bottom: -14vw;
+  right: -8vw;
+  background: rgba(99, 102, 241, 0.38);
+  animation-duration: 24s;
+  animation-delay: -5s;
+}
+
+.anws-aurora-blob.b3 {
+  width: 38vw;
+  height: 38vw;
+  top: 34%;
+  left: 32%;
+  background: rgba(16, 185, 129, 0.24);
+  animation-duration: 28s;
+  animation-delay: -10s;
+}
+
+@keyframes anwsAuroraDrift {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(5vw, -4vh, 0) scale(1.10); }
+  100% { transform: translate3d(-4vw, 5vh, 0) scale(0.94); }
+}
+
+/* Lightweight Starfield & Rain Particle Layer */
+#anws-particles {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.anws-star {
+  position: absolute;
+  width: 2.5px;
+  height: 2.5px;
+  border-radius: 50%;
+  background: rgba(248, 250, 252, 0.9);
+  box-shadow: 0 0 6px rgba(186, 230, 253, 0.85);
+  animation: anwsTwinkle 3.6s ease-in-out infinite;
+}
+
+@keyframes anwsTwinkle {
+  0%, 100% { opacity: 0.22; transform: scale(0.8); }
+  50%      { opacity: 1; transform: scale(1.35); }
+}
+
+.anws-rain-drop {
+  position: absolute;
+  top: -15vh;
+  width: 1.5px;
+  height: 54px;
+  background: linear-gradient(to bottom, transparent, rgba(125, 211, 252, 0.68));
+  animation: anwsRainFall linear infinite;
+}
+
+@keyframes anwsRainFall {
+  0%   { transform: translate3d(0, 0, 0); opacity: 0; }
+  15%  { opacity: 0.85; }
+  85%  { opacity: 0.85; }
+  100% { transform: translate3d(-14px, 120vh, 0); opacity: 0; }
+}
+
+/* --- 2. Frosted Glass Surfaces Across Header, Sidebar & All Cards --- */
+.skin-blue .main-header .navbar,
+.skin-blue .main-header .logo,
+.main-sidebar {
+  background: rgba(15, 23, 42, 0.68) !important;
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border-color: rgba(148, 163, 184, 0.16) !important;
+}
+
+.box,
+.info-box,
+.small-box,
+.well,
+.glass-card,
+.anws-card,
+.metric-card,
+.daily-card,
+.hourly-pill,
+.radar-card,
+.uv-card,
+.aqi-card,
+.soil-profile-card,
+.alert-card,
+.activity-card,
+.return-card,
+.skill-card,
+.small-multiple-card {
+  background: rgba(15, 23, 42, 0.56) !important;
+  border-color: rgba(148, 163, 184, 0.20) !important;
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: 0 8px 28px rgba(2, 6, 23, 0.34) !important;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.26s ease !important;
+}
+
+.now-card {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.72) 0%, rgba(14, 165, 233, 0.16) 100%) !important;
+  border: 1px solid rgba(56, 189, 248, 0.28) !important;
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: 0 12px 36px rgba(2, 6, 23, 0.42), 0 0 24px rgba(14, 165, 233, 0.10) !important;
+}
+
+.box:hover,
+.metric-card:hover,
+.hourly-pill:hover,
+.alert-card:hover,
+.activity-card:hover,
+.return-card:hover,
+.glass-card:hover,
+.anws-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(56, 189, 248, 0.48) !important;
+  box-shadow: 0 14px 36px rgba(2, 6, 23, 0.50), 0 0 0 1px rgba(56, 189, 248, 0.18) !important;
+}
+
+/* Tactile press feedback */
+.btn,
+.mobile-nav-btn,
+#alert-toggle-btn,
+#pwa-install-btn {
+  transition: transform 0.16s ease, box-shadow 0.2s ease, background-color 0.2s ease !important;
+}
+
+.btn:active,
+.mobile-nav-btn:active {
+  transform: scale(0.96);
+}
+
+/* Staggered reveal animation */
+.anws-reveal {
+  animation: anwsFadeSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes anwsFadeSlideUp {
+  0%   { opacity: 0; transform: translate3d(0, 14px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* --- 3. Animated Live Status Beacon --- */
+.anws-live-beacon {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65);
+  margin-right: 6px;
+  vertical-align: middle;
+  animation: anwsBeaconPulse 2.2s infinite;
+}
+
+@keyframes anwsBeaconPulse {
+  0%   { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
+  70%  { box-shadow: 0 0 0 9px rgba(16, 185, 129, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+/* Shimmering progress/metric bar utility */
+.anws-shimmer-bar {
+  position: relative;
+  overflow: hidden;
+}
+
+.anws-shimmer-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
+  transform: translateX(-100%);
+  animation: anwsShimmer 3.2s infinite;
+}
+
+@keyframes anwsShimmer {
+  100% { transform: translateX(100%); }
+}
+
+/* --- 4. Performance & Accessibility Guards --- */
+body.anws-paused .anws-aurora-blob,
+body.anws-paused .anws-star,
+body.anws-paused .anws-rain-drop,
+body.anws-paused .anws-live-beacon,
+body.anws-paused .anws-shimmer-bar::after {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anws-aurora-blob,
+  .anws-star,
+  .anws-rain-drop,
+  .anws-live-beacon,
+  .anws-reveal,
+  .anws-shimmer-bar::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>ANWS Weather — Offline Mode</title>
+  <style>
+    :root {
+      --bg: #070d19;
+      --card: rgba(15, 23, 42, 0.85);
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 18% 18%, rgba(14, 165, 233, 0.22), transparent 52%),
+        radial-gradient(circle at 82% 12%, rgba(99, 102, 241, 0.18), transparent 48%),
+        var(--bg);
+      padding: 20px 16px 40px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .wrap { width: 100%; max-width: 520px; }
+    .banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.42);
+      color: #fde68a;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+    h1 { font-size: 18px; margin: 0 0 4px; }
+    .sub { font-size: 12.5px; color: var(--muted); margin: 0; }
+    .temp-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-top: 14px;
+      gap: 12px;
+    }
+    .big-temp { font-size: 48px; font-weight: 800; line-height: 1; }
+    .cond { font-size: 15px; font-weight: 600; color: var(--accent); text-align: right; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .pill {
+      background: rgba(30, 41, 59, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .pill-lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .pill-val { font-size: 15px; font-weight: 700; margin-top: 2px; }
+    .btn {
+      width: 100%;
+      border: 0;
+      border-radius: 999px;
+      background: #0ea5e9;
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 12px 16px;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    .empty { color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="banner">
+      <span>You are offline &mdash; showing last-known data</span>
+      <span id="saved-time"></span>
+    </div>
+
+    <div class="card" id="snapshot-card">
+      <h1 id="loc-name">Ariviyal Nagar Weather Station</h1>
+      <p class="sub" id="status-sub">Cached snapshot from your last online visit</p>
+      <div id="content"></div>
+    </div>
+
+    <button class="btn" onclick="location.reload()">Try Reconnecting</button>
+  </div>
+
+  <script>
+    (function () {
+      const content = document.getElementById('content');
+      const savedTime = document.getElementById('saved-time');
+      const locName = document.getElementById('loc-name');
+      try {
+        const raw = localStorage.getItem('anws_last_snapshot');
+        if (!raw) {
+          content.innerHTML = '<p class="empty">No cached readings found on this device yet. Open the app once while connected to save a snapshot for offline viewing.</p>';
+          return;
+        }
+        const snap = JSON.parse(raw);
+        if (snap.location) locName.textContent = snap.location;
+        if (snap.savedAt) {
+          const dt = new Date(snap.savedAt);
+          savedTime.textContent = dt.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        }
+        const pills = (snap.pills || []).map(p =>
+          '<div class="pill"><div class="pill-lbl">' + (p.label || 'Reading') + '</div><div class="pill-val">' + (p.value || '&mdash;') + '</div></div>'
+        ).join('');
+        content.innerHTML =
+          '<div class="temp-row">' +
+            '<div class="big-temp">' + (snap.temp || '&mdash;') + '</div>' +
+            '<div class="cond">' + (snap.condition || 'Saved Snapshot') + '</div>' +
+          '</div>' +
+          (pills ? '<div class="grid">' + pills + '</div>' : '');
+      } catch (e) {
+        content.innerHTML = '<p class="empty">Unable to read saved offline data. Please reconnect and try again.</p>';
+      }
+    })();
+  </script>
+</body>
+</html>
