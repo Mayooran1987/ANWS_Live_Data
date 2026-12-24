@@ -1,10 +1,19 @@
-name: Weather Alerts Checker
+name: ANWS Weather Alerts Checker
 
 on:
   schedule:
-    # Runs every 30 minutes (UTC time)
-    - cron: '*/10 * * * *'
-  workflow_dispatch: # Allows manual runs from the Actions tab
+    # Runs every 15 minutes (UTC time)
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+    inputs:
+      test_mode:
+        description: "Send a test/welcome notification?"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
 
 jobs:
   run-alerts:
@@ -12,7 +21,7 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v4
 
       - name: Set up R
         uses: r-lib/actions/setup-r@v2
@@ -21,13 +30,24 @@ jobs:
 
       - name: Install R packages
         run: |
-          Rscript -e 'install.packages(c("httr", "jsonlite", "dplyr"))'
+          Rscript -e 'install.packages(c("httr", "jsonlite"))'
+
+      - name: Restore alert cooldown state
+        uses: actions/cache@v4
+        with:
+          path: alert_state.json
+          key: anws-alert-state-${{ github.run_id }}
+          restore-keys: |
+            anws-alert-state-
 
       - name: Run weather_alerts_checker
         env:
-          # Map your GitHub Secrets to environment variables used in R
-          ZENTRA_API_KEY: ${{ secrets.ZENTRA_API_KEY }}
-          # Add any other secrets here:
-          # SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          ZENTRACLOUD_API_KEY: ${{ secrets.ZENTRACLOUD_API_KEY }}
+          ONESIGNAL_APP_ID: ${{ secrets.ONESIGNAL_APP_ID }}
+          ONESIGNAL_REST_API_KEY: ${{ secrets.ONESIGNAL_REST_API_KEY }}
         run: |
-          Rscript weather_alerts_checker.R
+          if [ "${{ github.event.inputs.test_mode }}" = "true" ]; then
+            Rscript weather_alerts_checker.R --test
+          else
+            Rscript weather_alerts_checker.R
+          fi
